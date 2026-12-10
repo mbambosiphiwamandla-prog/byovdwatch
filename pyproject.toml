@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "byovdwatch"
+version = "1.0.0"
+description = "Detect signed-driver (BYOVD) attacks that kill security tooling, and prove the detections work against synthetic timelines."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Siphiwamandla Mbambo" }]
+keywords = ["security", "detection", "windows", "byovd", "sysmon", "mitre-attack"]
+dependencies = []
+
+[project.scripts]
+byovdwatch = "byovdwatch.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["byovdwatch*"]

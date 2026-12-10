@@ -1,0 +1,65 @@
+title: Security Processes Killed In A Burst
+id: 3c7f9e20-5d18-4b2a-9e63-8a1b4f6c0d97
+status: experimental
+description: >
+  Three or more different security products stopped within 60 seconds on one
+  host. Upgrades do not do this; a kernel-mode killer does. Mirrors BYOVDWatch
+  rules BYOVD-006, BYOVD-007 and BYOVD-008.
+references:
+  - https://www.bleepingcomputer.com/news/security/emperador-ransomware-uses-new-systemkiller-tool-to-disable-security/
+  - https://github.com/mbambosiphiwamandla-prog/byovdwatch
+author: Siphiwamandla Mbambo
+date: 2026-12-10
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+logsource:
+  category: process_termination
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\MsMpEng.exe'
+      - '\CSFalconService.exe'
+      - '\SentinelAgent.exe'
+      - '\SAVService.exe'
+      - '\ekrn.exe'
+      - '\avp.exe'
+      - '\mcshield.exe'
+      - '\TmListen.exe'
+      - '\vsserv.exe'
+      - '\ccSvcHst.exe'
+      - '\CylanceSvc.exe'
+      - '\RepMgr.exe'
+      - '\Cytool.exe'
+  condition: selection
+falsepositives:
+  - A planned endpoint agent upgrade, which restarts one product at a time
+level: medium
+
+---
+title: Security Process Kill Burst On One Host
+id: c41a8f67-2e90-4d53-b7c1-9f0d5a3e8b42
+status: experimental
+description: >
+  Correlation rule: three or more distinct security products terminated on the
+  same host inside 60 seconds. Pair it with a driver-load rule for the full
+  AV-killer chain.
+references:
+  - https://github.com/mbambosiphiwamandla-prog/byovdwatch
+author: Siphiwamandla Mbambo
+date: 2026-12-10
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+correlation:
+  type: value_count
+  rules:
+    - security_processes_killed_in_a_burst
+  group-by:
+    - Computer
+  timespan: 60s
+  condition:
+    field: Image
+    gte: 3
+level: critical

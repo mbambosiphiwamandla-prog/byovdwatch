@@ -1,0 +1,35 @@
+title: Kernel Driver Service Installed From A Writable Path
+id: 8a2e5b41-1c93-4d67-b0a8-7e4f3c9d2156
+status: experimental
+description: >
+  A new service was created whose image is a kernel driver sitting outside the
+  Windows driver store. Every BYOVD killer has to register a kernel service, so
+  this fires even when the driver itself is unknown. Mirrors BYOVDWatch rule
+  BYOVD-002.
+references:
+  - https://www.security.com/threat-intelligence/emperador-ransomware-pivots-affiliate
+  - https://github.com/mbambosiphiwamandla-prog/byovdwatch
+author: Siphiwamandla Mbambo
+date: 2026-12-10
+tags:
+  - attack.persistence
+  - attack.defense-evasion
+  - attack.t1543.003
+logsource:
+  product: windows
+  service: system
+detection:
+  selection_event:
+    EventID: 7045
+  selection_driver:
+    ServiceType|contains: 'kernel'
+  selection_writable_path:
+    ImagePath|contains:
+      - '\Windows\Temp\'
+      - '\AppData\'
+      - '\ProgramData\'
+      - '\Users\Public\'
+  condition: selection_event and (selection_driver or selection_writable_path)
+falsepositives:
+  - Driver installers that stage the .sys file before copying it into place
+level: high

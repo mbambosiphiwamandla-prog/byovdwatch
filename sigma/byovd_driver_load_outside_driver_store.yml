@@ -1,0 +1,35 @@
+title: Driver Loaded From Outside The Windows Driver Store
+id: 6f1d3c2a-9b47-4a15-8f0e-2c5b7d91ae34
+status: experimental
+description: >
+  A kernel driver was loaded from a path Windows does not keep drivers in
+  (temp folders, AppData, ProgramData, user profiles). Fires whether or not the
+  signature is valid, because bring-your-own-vulnerable-driver attacks use
+  genuinely signed drivers. Mirrors BYOVDWatch rule BYOVD-003.
+references:
+  - https://www.bleepingcomputer.com/news/security/emperador-ransomware-uses-new-systemkiller-tool-to-disable-security/
+  - https://github.com/mbambosiphiwamandla-prog/byovdwatch
+author: Siphiwamandla Mbambo
+date: 2026-12-10
+tags:
+  - attack.defense-evasion
+  - attack.persistence
+  - attack.t1014
+  - attack.t1543.003
+logsource:
+  category: driver_load
+  product: windows
+detection:
+  selection:
+    ImageLoaded|endswith: '.sys'
+  filter_system_paths:
+    ImageLoaded|startswith:
+      - 'C:\Windows\System32\drivers\'
+      - 'C:\Windows\System32\DriverStore\'
+      - 'C:\Windows\WinSxS\'
+  condition: selection and not filter_system_paths
+falsepositives:
+  - Legitimate third-party drivers installed outside the driver store by an
+    installer that has not yet moved them
+  - Hardware vendor utilities that unpack a driver before installing it
+level: high
